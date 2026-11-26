@@ -61,13 +61,16 @@ public class KnapsackRuntimeExperiment {
 
     public static void main(String[] args) {
         int[] itemCounts = {10, 25, 50, 100, 250, 500, 1000};
-        int trials = 30;
+        int trials = 300;
+        StringBuilder quality = new StringBuilder("Items\tAvgGap(%)\tOptimalRate(%)\n");
 
         System.out.println("Items\tGreedy(ms)\tDynamic(ms)");
 
         for (int itemCount : itemCounts) {
             long greedyTime = 0;
             long dynamicTime = 0;
+            double gapSum = 0;
+            int optimalCount = 0;
 
             for (int t = 0; t < trials; t++) {
                 Random rand = new Random(t);
@@ -88,6 +91,15 @@ public class KnapsackRuntimeExperiment {
 
                 greedyTime += (endGreedy - startGreedy);
                 dynamicTime += (endDynamic - startDynamic);
+
+                int greedyValue = greedyKnapsack(greedyItems, capacity);
+                int optValue = dynamicKnapsack(items, capacity);
+                if (optValue > 0) {
+                    gapSum += (optValue - greedyValue) * 100.0 / optValue;
+                }
+                if (greedyValue == optValue) {
+                    optimalCount++;
+                }
             }
 
             double avgGreedyMs = greedyTime / (trials * 1_000_000.0);
@@ -97,6 +109,16 @@ public class KnapsackRuntimeExperiment {
                     itemCount,
                     avgGreedyMs,
                     avgDynamicMs);
+
+            double avgGap = gapSum / trials;
+            double optimalRate = optimalCount * 100.0 / trials;
+            quality.append(String.format("%d\t%.4f\t%.2f%n", itemCount, avgGap, optimalRate));
+        }
+
+        try {
+            java.nio.file.Files.writeString(java.nio.file.Path.of("quality.tsv"), quality.toString());
+        } catch (java.io.IOException e) {
+            System.err.println("Could not write quality.tsv: " + e.getMessage());
         }
     }
 }

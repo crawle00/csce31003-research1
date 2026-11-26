@@ -1,0 +1,202 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+% ---------- Fonts & encoding ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{mathptmx}
+\usepackage{tgtermes}
+\usepackage{microtype}
+
+% ---------- Layout ----------
+\usepackage[letterpaper,top=1in,bottom=1in,left=0.75in,right=0.75in,columnsep=0.3in]{geometry}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+
+% NeurIPS-style paragraphs: no indent, space between paragraphs
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+
+% NeurIPS-style headings: plain bold
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0pt}{1.6ex plus .4ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{1.2ex plus .3ex}{0.4ex}
+\titlespacing*{\subsubsection}{0pt}{1.0ex plus .3ex}{0.3ex}
+
+\setlist{nosep,topsep=2pt}
+
+\pagestyle{plain}
+
+% Put floats on float-only pages at the top instead of centering them
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2fil}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\begin{document}
+
+% ---------- Title block (NeurIPS style) ----------
+\twocolumn[{%
+  \centering
+  \rule{\textwidth}{4pt}\par
+  \vspace{0.25in}
+  {\LARGE\bfseries Optimality at What Cost?\par}
+  \vspace{0.08in}
+  {\large An Empirical Study of Runtime Scaling and Solution Quality in Greedy\\
+  and Dynamic Programming Approaches to the 0-1 Knapsack Problem\par}
+  \vspace{0.2in}
+  \rule{\textwidth}{1pt}\par
+  \vspace{0.25in}
+  \begin{tabular}{c@{\hspace{0.6in}}c}
+    \textbf{Christian Rawley} & \textbf{Elijah Walton} \\
+    CSCE 31003: Algorithms    & CSCE 31003: Algorithms
+  \end{tabular}\par
+  \vspace{0.35in}
+}]
+
+\section{Introduction}
+
+The 0-1 Knapsack problem is an optimization. A robber goes to a house. Given a set of items, each with a weight and value, the goal is to maximize the total value in the knapsack while still staying within the weight limits. The “0-1” means that each item can be taken entirely or left behind. Fractions of items are not allowed. This will be an issue for greedy algorithms explained later.
+
+This problem is important because it represents many real-world situations involving limited resources. Examples include cargo loading, budget allocation, inventory management, and project selection, where decision-makers must choose the most valuable combination of options while staying within a fixed constraint. Because of its practical applications, researchers have developed multiple approaches to solving the problem, each with different trade-offs between speed and accuracy.
+
+There are two approaches to this problem: the Greedy algorithm and Dynamic Programming. The greedy algorithm tries to get the optimal solution using locally optimal choices. Often, by selecting the highest value-to-weight ratio. Dynamic programming, on the other hand, systematically checks combinations of items to guarantee an optimal solution. While dynamic programming gives better results, it typically takes significantly more computation.
+
+The hypothesis for this experiment is that the runtime of a Dynamic Programming solution grows substantially faster than the runtime of a Greedy solution as the number of items increases. As larger item sets are processed, it is expected that the Dynamic Programming algorithm will require considerably more execution time due to its greater computational complexity, while the Greedy algorithm will continue to scale efficiently. We also believe that how close the greedy solution comes to its optimal solution will fall linearly as the number of items increase linearly.
+
+\section{Methodology}
+
+The purpose of this experiment was to measure how the execution times of Greedy and Dynamic Programming approaches change as the size of the 0-1 Knapsack problem increases, and how close the Greedy solution comes to the optimal value.
+
+\subsection{Experimental Environment}
+
+The experiment was implemented in Java using a custom program that generated random knapsack instances and measured the runtime of each algorithm. Runtime measurements were collected using Java's \texttt{System.nanoTime()} method and converted to milliseconds for analysis.
+
+\subsection{Data Generation}
+
+Random datasets were generated for each test case. Every item was assigned:
+\begin{itemize}
+  \item A weight between 1 and 100
+  \item A value between 1 and 100
+\end{itemize}
+
+The total capacity of the knapsack was set equal to 50\% of the sum of all generated item weights. This ensured that the capacity constraint remained proportional to the problem size.
+
+\subsection{Independent Variable}
+
+The number of items was varied during the experiment:
+\begin{itemize}
+  \item 10 items
+  \item 25 items
+  \item 50 items
+  \item 100 items
+  \item 250 items
+  \item 500 items
+  \item 1000 items
+\end{itemize}
+
+\subsection{Dependent Variable}
+
+The dependent variable was:
+\begin{itemize}
+  \item Average execution time (milliseconds)
+  \item Average optimality gap: (OPT – Greedy) / OPT * 100\%
+  \item Percentage of trials where greedy found the optimal value
+\end{itemize}
+
+\subsection{Controlled Variables}
+
+The following variables remained constant throughout the experiment:
+\begin{itemize}
+  \item Weight range (1-100)
+  \item Value range (1-100)
+  \item Capacity calculation method
+  \item Java runtime environment
+  \item Hardware used for testing
+  \item Number of trials per test case
+\end{itemize}
+
+\subsection{Algorithm Implementations}
+
+\subsubsection{Greedy Algorithm}
+
+The Greedy algorithm sorted items according to their value-to-weight ratio in descending order. Items were then added to the knapsack if sufficient capacity remained. This algorithm is simple and efficient but does not guarantee an optimal solution for the 0-1 Knapsack Problem.
+
+\subsubsection{Dynamic Programming Algorithm}
+
+The Dynamic Programming algorithm used a two-dimensional table to calculate the maximum obtainable value for every item-capacity combination. This method guarantees the optimal solution but requires significantly more memory and computation.
+
+\subsection{Data Collection}
+
+For each item count, the experiment was repeated 300 times using different randomly generated datasets. Runtime measurements for each trial were recorded and averaged to reduce the effects of random variation and system noise.
+
+The resulting average runtimes were used to compare how each algorithm scaled as the problem size increased.
+
+\section{Results}
+
+\subsection{Average Runtime vs. Number of Items}
+
+In terms of the average runtime of each algorithm between both Greedy and Dynamic Programming, we found that Dynamic Programming was, indeed, slower than the Greedy algorithm. Greedy's runtime increased slowly as item count increased, whereas Dynamic Programming's runtime increased more rapidly. In smaller problem sizes, they remain similar in runtime, but they grow apart as the problem size enlarges. To show the difference in a more visual way, we put the trends in a logarithmic scale. See Figure~\ref{fig:runtime}.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{runtime_chart.png}
+  \caption{Average runtime vs.\ number of items for Greedy and Dynamic Programming (log--log scale).}
+  \label{fig:runtime}
+\end{figure}
+
+\subsection{Average Optimality Gap vs. Number of Items}
+
+We found that as the number of items grew, the average optimality gap sharply declined. In other words, the Greedy algorithm's solution moves closer to the optimal value as the problem size grows: the gap falls steeply across the smaller item counts and then levels off near zero for larger ones.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\columnwidth]{gap_chart.png}
+  \caption{Average optimality gap of the Greedy algorithm vs.\ number of items.}
+  \label{fig:gap}
+\end{figure}
+
+\subsection{Greedy Optimal Frequency vs. Number of Items}
+
+As the number of items increased, the frequency at which the Greedy algorithm discovered an optimal solution decreases semi-sharply, at which it flattens out a bit past 200 items. Optimal results are most often found with a smaller number of items.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{optimal_rate_chart.png}
+  \caption{Percentage of trials in which the Greedy algorithm found the optimal value vs.\ number of items.}
+  \label{fig:optrate}
+\end{figure}
+
+\section{Discussion}
+
+The results support the original claim that the Dynamic Programming runtime will grow substatially faster than the Greedy runtime as the number of items increase. It also supports our hypothesis that as the number of items increase, that the Greedy solution less and less finds the optimal solution, however not linearly but much more sharper.
+
+% TODO: rest of Discussion
+
+% ---------------------------------------------------------------
+% Sections still to be written (from outline):
+% \section{Conclusion}
+%
+% Single-column figure:
+% \begin{figure}[t]
+%   \centering
+%   \includegraphics[width=\columnwidth]{runtime_chart.png}
+%   \caption{Number of items vs.\ runtime.}
+%   \label{fig:runtime}
+% \end{figure}
+%
+% Full-width figure spanning both columns:
+% \begin{figure*}[t]
+%   \centering
+%   \includegraphics[width=0.8\textwidth]{runtime_chart.png}
+%   \caption{Number of items vs.\ runtime.}
+% \end{figure*}
+% ---------------------------------------------------------------
+
+\end{document}
