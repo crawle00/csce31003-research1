@@ -46,16 +46,16 @@
   \centering
   \rule{\textwidth}{4pt}\par
   \vspace{0.25in}
-  {\LARGE\bfseries Optimality at What Cost?\par}
+  {\LARGE\bfseries Knapsack Algorithms: One Naps, The Other Sacks\par}
   \vspace{0.08in}
-  {\large An Empirical Study of Runtime Scaling and Solution Quality in Greedy\\
-  and Dynamic Programming Approaches to the 0-1 Knapsack Problem\par}
+  {\large A Study of Runtime and Optimal Solution Frequency Along \\
+  Dynamic Programming and Greedy Approaches For 0-1 Knapsack\par}
   \vspace{0.2in}
   \rule{\textwidth}{1pt}\par
   \vspace{0.25in}
   \begin{tabular}{c@{\hspace{0.6in}}c}
     \textbf{Christian Rawley} & \textbf{Elijah Walton} \\
-    CSCE 31003: Algorithms    & CSCE 31003: Algorithms
+    crawle00@uafs.edu    & ewalto00@uafs.edu
   \end{tabular}\par
   \vspace{0.35in}
 }]
@@ -175,28 +175,16 @@ As the number of items increased, the frequency at which the Greedy algorithm di
 
 \section{Discussion}
 
-The results support the original claim that the Dynamic Programming runtime will grow substatially faster than the Greedy runtime as the number of items increase. It also supports our hypothesis that as the number of items increase, that the Greedy solution less and less finds the optimal solution, however not linearly but much more sharper.
+The results support the original claim that the Dynamic Programming runtime will grow substatially faster than the Greedy runtime as the number of items increase. It also partialluy supports our hypothesis that as the number of items increase, that the Greedy solution less and less finds the optimal solution, however not linearly but much more sharper.
 
-% TODO: rest of Discussion
+The outcome we came up with largely makes sense with theoretical complexity analysis. The Greedy algorithm largely spends its time sorting items with a time complexity of $O(n \log n)$, while the Dynamic Programming algorithm has a time complexity of $O(n  * w)$, where $n$ is the number of items and $w$ is the capacity of the knapsack. As the number of items increases, the Dynamic Programming algorithm's runtime grows significantly faster than that of the Greedy algorithm. As the dataset grows, the Dynamic Programming algorithm does much more work when looking for the optimal solution.
 
-% ---------------------------------------------------------------
-% Sections still to be written (from outline):
-% \section{Conclusion}
-%
-% Single-column figure:
-% \begin{figure}[t]
-%   \centering
-%   \includegraphics[width=\columnwidth]{runtime_chart.png}
-%   \caption{Number of items vs.\ runtime.}
-%   \label{fig:runtime}
-% \end{figure}
-%
-% Full-width figure spanning both columns:
-% \begin{figure*}[t]
-%   \centering
-%   \includegraphics[width=0.8\textwidth]{runtime_chart.png}
-%   \caption{Number of items vs.\ runtime.}
-% \end{figure*}
-% ---------------------------------------------------------------
+A major limitation of the experiment is that we did not measure how close the Greedy algorithm got to the optimal solution, just that it was or was not the most optimal solution, treating it as binary rather than "close enough." It is entirely possible that the Greedy algorithm had a lot of near misses and would work for some use cases where accuracy of optimality is not incredibly important.
 
+\section{Conclusion}
+This experiment explored the runtime between two algorithms, Greedy and Dynamic Programming, along a famous optimization problem known as the 0-1 Knapsack problem and the optimality gap as the dataset size increases. The results show that Dynamic Programming is best when optimality is important, but that Greedy is best when speed is important. The findings support the hypothesis that the runtime of a Dynamic Programming solution grows substantially faster than the runtime of a Greedy solution as the number of items increases.
+
+The second hypothesis, that the frequency with which Greedy finds the optimal solution would fall linearly as the number of items increased linearly, was only partially supported. Greedy did find the optimal solution less often as the problem size grew, but the decline was not linear. The frequency dropped sharply across the smaller item counts and then levelled off. It also showed something that we did not predict - that the optimality gap would shrink as the item count increases, even though matched the optimal solution much less often.
+
+Future experiments could explore both runtime and solution quality along with larger datasets and more trials.
 \end{document}
